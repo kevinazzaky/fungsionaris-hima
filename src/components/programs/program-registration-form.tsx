@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowSquareOut,
   CalendarBlank,
+  CaretDown,
   CheckCircle,
   Clock,
   Printer,
@@ -39,10 +40,23 @@ const ANGKATAN_OPTIONS = [
 ] as const;
 
 const INPUT_CLASS =
-  "min-h-[44px] w-full min-w-0 rounded-xl border border-zinc-500 bg-white px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-600 transition-colors focus-visible:border-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 disabled:bg-zinc-100 disabled:text-zinc-600";
+  "min-h-[44px] w-full min-w-0 rounded-xl border border-zinc-500 bg-white px-4 py-2.5 text-base text-zinc-900 placeholder:text-zinc-600 transition-colors focus-visible:border-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 disabled:bg-zinc-100 disabled:text-zinc-600";
 
 const TEXTAREA_CLASS =
-  "min-h-[44px] w-full min-w-0 rounded-xl border border-zinc-500 bg-white px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-600 transition-colors focus-visible:border-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 disabled:bg-zinc-100 disabled:text-zinc-600";
+  "min-h-[44px] w-full min-w-0 rounded-xl border border-zinc-500 bg-white px-4 py-3 text-base text-zinc-900 placeholder:text-zinc-600 transition-colors focus-visible:border-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 disabled:bg-zinc-100 disabled:text-zinc-600";
+
+function RegistrationSelect(props: ComponentProps<"select">) {
+  return (
+    <div className="relative">
+      <select {...props} className={`${INPUT_CLASS} appearance-none pr-10`} />
+      <CaretDown
+        size={16}
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-700"
+      />
+    </div>
+  );
+}
 
 export type ProgramRegistrationFormProps = {
   program: Program;
@@ -341,13 +355,12 @@ function CustomFieldControl({
         >
           {field.label} <FieldLabelSuffix required={field.required} />
         </label>
-        <select
+        <RegistrationSelect
           id={inputId}
           name={fieldName}
           required={field.required}
           value={textValue}
           onChange={(e) => onChange(field.id, e.target.value)}
-          className={INPUT_CLASS}
         >
           <option value="" disabled={field.required}>
             Pilih {field.label}
@@ -357,7 +370,7 @@ function CustomFieldControl({
               {option}
             </option>
           ))}
-        </select>
+        </RegistrationSelect>
       </div>
     );
   }
@@ -1055,7 +1068,7 @@ export function ProgramRegistrationForm({
           >
             Angkatan <FieldLabelSuffix required={required} />
           </label>
-          <select
+          <RegistrationSelect
             id="reg-angkatan"
             name="angkatan"
             required={required}
@@ -1064,7 +1077,6 @@ export function ProgramRegistrationForm({
             aria-describedby={
               cohortSummary.enabled ? "reg-angkatan-hint" : undefined
             }
-            className={INPUT_CLASS}
           >
             <option value="" disabled={required}>
               {required
@@ -1088,7 +1100,7 @@ export function ProgramRegistrationForm({
                     {year}
                   </option>
                 ))}
-          </select>
+          </RegistrationSelect>
           {cohortSummary.enabled ? (
             <p
               id="reg-angkatan-hint"
@@ -1213,7 +1225,7 @@ export function ProgramRegistrationForm({
         </p>
       </div>
 
-      <fieldset disabled={busy} className="m-0 min-w-0 space-y-5 border-0 p-0">
+      <fieldset disabled={busy} className="@container m-0 min-w-0 space-y-5 border-0 p-0">
         <div className="min-w-0 space-y-1.5">
           <label
             htmlFor="reg-nama"
@@ -1236,7 +1248,7 @@ export function ProgramRegistrationForm({
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 @lg:grid-cols-2">
           {compactFields.map((item, index) => {
             const spanFull =
               compactFields.length % 2 === 1 &&
@@ -1246,7 +1258,7 @@ export function ProgramRegistrationForm({
                 key={item.key}
                 className={
                   spanFull
-                    ? "min-w-0 space-y-1.5 sm:col-span-2"
+                    ? "min-w-0 space-y-1.5 @lg:col-span-2"
                     : "min-w-0 space-y-1.5"
                 }
               >

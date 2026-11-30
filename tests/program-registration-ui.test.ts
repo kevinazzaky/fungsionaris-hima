@@ -247,7 +247,7 @@ test("formulir pendaftaran menghormati mode hidden, optional, required pada kolo
   assert.match(oddGridHtml, /id="reg-email"[^>]*required/);
   assert.match(
     oddGridHtml,
-    /class="min-w-0 space-y-1\.5 sm:col-span-2">[\s\S]*?id="reg-email"/,
+    /class="min-w-0 space-y-1\.5 @lg:col-span-2">[\s\S]*?id="reg-email"/,
   );
 
   const evenGridConfig: ProgramFormConfig = {
@@ -277,7 +277,7 @@ test("formulir pendaftaran menghormati mode hidden, optional, required pada kolo
     /<option value="" selected="">Pilih tahun angkatan \(opsional\)<\/option>/,
   );
   assert.equal(evenGridHtml.includes('id="reg-idLine"'), false);
-  assert.equal(evenGridHtml.includes("sm:col-span-2"), false);
+  assert.equal(evenGridHtml.includes("@lg:col-span-2"), false);
 
   const singleCompactConfig: ProgramFormConfig = {
     builtInFields: {
@@ -301,7 +301,7 @@ test("formulir pendaftaran menghormati mode hidden, optional, required pada kolo
   );
   assert.match(
     singleCompactHtml,
-    /class="min-w-0 space-y-1\.5 sm:col-span-2">[\s\S]*?id="reg-nim"/,
+    /class="min-w-0 space-y-1\.5 @lg:col-span-2">[\s\S]*?id="reg-nim"/,
   );
   assert.doesNotMatch(singleCompactHtml, /—/);
 });
@@ -577,6 +577,11 @@ test("halaman daftar program kerja menampilkan status, metadata, dan tautan daft
       gformLink: "https://example.com/seminar",
       status: "open",
     },
+    {
+      ...baseInternalProgram,
+      id: "33333333-3333-4333-8333-333333333333",
+      status: "upcoming",
+    },
   ];
   const tabsHtml = renderToStaticMarkup(
     createElement(ProgramPeriodTabs, { programs: samplePrograms }),
@@ -592,6 +597,19 @@ test("halaman daftar program kerja menampilkan status, metadata, dan tautan daft
   );
   assert.match(tabsHtml, /href="https:\/\/example\.com\/seminar"/);
   assert.doesNotMatch(tabsHtml, /—/);
+});
+
+test("arsip program kerja 2025 menautkan keempat e-flyer ukuran penuh", () => {
+  const tabsHtml = renderToStaticMarkup(
+    createElement(ProgramPeriodTabs, {
+      programs: initialPrograms.filter(({ period }) => period === "2024/2025"),
+    }),
+  );
+
+  for (const name of ["it-versary-sertijab", "seminar", "kersos", "it-bootcamp"]) {
+    assert.ok(tabsHtml.includes(`href="/proker/${name}-2025.jpeg"`), name);
+  }
+  assert.doesNotMatch(tabsHtml, /Daftar Sekarang/);
 });
 
 test("modal program kerja mengarahkan pendaftaran internal ke halaman pendaftaran website", () => {
@@ -621,6 +639,30 @@ test("modal program kerja mengarahkan pendaftaran internal ke halaman pendaftara
   );
   assert.match(modalHtml, /Daftar Sekarang/);
   assert.doesNotMatch(modalHtml, /—/);
+});
+
+test("modal menampilkan poster utuh sebelum detail program tanpa tautan gambar terpisah", () => {
+  const modalHtml = renderToStaticMarkup(
+    createElement(ProgramModal, {
+      program: {
+        ...baseInternalProgram,
+        icon: Cake,
+        image: "/proker/it-versary-sertijab-2026.jpeg",
+        statusText: "Pendaftaran Dibuka",
+      },
+      onClose: () => {},
+    }),
+  );
+
+  assert.match(
+    modalHtml,
+    /<img[^>]*class="[^"]*object-contain[^"]*"[^>]*>[\s\S]*<h2 id="program-modal-title"/,
+  );
+  assert.doesNotMatch(modalHtml, /Buka gambar lengkap/);
+  assert.match(
+    modalHtml,
+    /<header[^>]*>[\s\S]*?<h2 id="program-modal-title"[\s\S]*?<\/header><div class="[^"]*program-modal__details/,
+  );
 });
 
 test("buildCohortQuotaSummary menghitung sisa slot dan status penuh secara akurat", () => {
@@ -883,7 +925,10 @@ test("generateMetadata dan halaman daftar proker memanggil notFound() serta mene
   const modules: Record<string, unknown> = {
     react: { cache: (fn: unknown) => fn },
     "react/jsx-runtime": jsxRuntime,
-    "next/image": { default: stub },
+    "next/image": {
+      default: (props: { className: string; alt: string }) =>
+        createElement("img", { className: props.className, alt: props.alt }),
+    },
     "next/navigation": {
       notFound: () => {
         throw new NotFoundSignal("notFound");
@@ -973,6 +1018,7 @@ test("generateMetadata dan halaman daftar proker memanggil notFound() serta mene
     program: {
       ...baseInternalProgram,
       registrationFormConfig: cohortConfig,
+      imageUrl: "/proker/it-versary-sertijab-2026.jpeg",
     },
     registeredCount: 10,
     cohortCounts: { "2023": 5, "2024": 5 },
@@ -987,6 +1033,8 @@ test("generateMetadata dan halaman daftar proker memanggil notFound() serta mene
     params: Promise.resolve({ id: baseInternalProgram.id }),
   });
   const pageHtml = renderToStaticMarkup(pageTree);
+  assert.match(pageHtml, /<img[^>]*class="[^"]*object-contain/);
+  assert.match(pageHtml, /Kuota Peserta[\s\S]*<details[^>]*>[\s\S]*Peringatan hari jadi Program Studi TI/);
   assert.match(pageHtml, /Kuota per Angkatan/);
   assert.match(pageHtml, /Angkatan 2023/);
   assert.match(pageHtml, /Angkatan 2024/);
@@ -998,4 +1046,18 @@ test("generateMetadata dan halaman daftar proker memanggil notFound() serta mene
       ?.cohortCounts,
     { "2023": 5, "2024": 5 },
   );
+  assert.doesNotMatch(pageHtml, /href="#formulir-pendaftaran"/);
+
+  mockData = {
+    ...mockData,
+    program: { ...baseInternalProgram, id: "program-with-space" },
+    registeredCount: 0,
+    cohortCounts: {},
+  };
+  const availablePage = await context.exports.default({
+    params: Promise.resolve({ id: "program-with-space" }),
+  });
+  const availableHtml = renderToStaticMarkup(availablePage);
+  assert.match(availableHtml, /href="#formulir-pendaftaran"/);
+  assert.match(availableHtml, /id="formulir-pendaftaran" tabindex="-1"/i);
 });

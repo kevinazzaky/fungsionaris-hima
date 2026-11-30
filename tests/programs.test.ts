@@ -48,10 +48,22 @@ test("sembilan program lama tervalidasi dan dikelompokkan menurut periode tanpa 
       item.title === "IT Versary & Sertijab 2026",
   );
   assert.ok(itVersary);
+  assert.equal(itVersary.imageUrl, "/proker/it-versary-sertijab-2026.jpeg");
+  assert.equal(itVersary.executionDate, "4 Desember 2026");
+  assert.equal(itVersary.time, "13.00 WITA sampai selesai");
+  assert.equal(itVersary.location, "Villa Long Lane Homestay Ubud");
+  assert.equal(itVersary.price, "Gratis");
   assert.equal(itVersary.registrationMode, "internal");
   assert.equal(itVersary.status, "open");
   assert.equal(itVersary.registrationGroupLink, "");
   assert.equal(itVersary.registrationMaxQuota, null);
+
+  const socialProgram = initialPrograms.find(
+    (item) => item.period === "2025/2026" && item.icon === "heart",
+  );
+  assert.equal(socialProgram?.title, "Engineering Social Dedication");
+  assert.equal(socialProgram?.status, "closed");
+  assert.equal(socialProgram?.time, "Selesai Dilaksanakan");
 
   const periods = programPeriods(initialPrograms);
   assert.deepEqual(
@@ -62,7 +74,11 @@ test("sembilan program lama tervalidasi dan dikelompokkan menurut periode tanpa 
     ],
   );
   assert.equal(periods[0].programs[2].extraDetails?.speakers?.length, 4);
-  assert.equal(periods[0].programs[0].extraDetails, undefined);
+  const seminar = periods[0].programs[0];
+  assert.equal(seminar.image, "/proker/seminar-2026.jpeg");
+  assert.equal(seminar.extraDetails?.speakers?.length, 3);
+  assert.equal(seminar.location, "Auditorium Dwi Tunggal Undiknas");
+  assert.equal(seminar.status, "closed");
   assert.deepEqual(programPeriods([]), []);
 });
 test("validasi program membatasi nilai enum, tautan, mode, kuota, daftar, urutan dan menormalisasi periode", () => {

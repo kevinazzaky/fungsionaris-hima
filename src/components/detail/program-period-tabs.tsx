@@ -115,7 +115,7 @@ export function ProgramPeriodTabs({ programs }: { programs: Program[] }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2"
+          className="mt-8 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2"
         >
           {current.programs.map((program, idx) => {
             const hasExternalAction =
@@ -139,13 +139,13 @@ export function ProgramPeriodTabs({ programs }: { programs: Program[] }) {
                 className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-xs transition-all duration-300 hover:border-amber-500/70 hover:shadow-lg"
               >
                 {program.image && (
-                  <div className="relative aspect-video w-full overflow-hidden bg-zinc-100">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-50 sm:aspect-[16/10]">
                     <Image
                       src={program.image}
                       alt={program.title}
                       fill
                       sizes="(min-width: 768px) 45vw, 92vw"
-                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      className="object-contain"
                     />
                   </div>
                 )}
@@ -173,6 +173,18 @@ export function ProgramPeriodTabs({ programs }: { programs: Program[] }) {
                   <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-zinc-700 break-words">
                     {program.fullDescription || program.body}
                   </p>
+                  {program.image && (
+                    <a
+                      href={program.image}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Buka gambar lengkap ${program.title} (tab baru)`}
+                      className="mt-3 inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-zinc-900 underline decoration-amber-500 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-700"
+                    >
+                      Buka gambar lengkap
+                      <ArrowSquareOut size={16} aria-hidden="true" />
+                    </a>
+                  )}
 
                   <dl className="mt-5 space-y-2 border-t border-zinc-200 pt-4 text-xs text-zinc-700 sm:text-sm">
                     {program.executionDate ? (
