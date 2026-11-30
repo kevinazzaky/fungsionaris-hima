@@ -115,7 +115,7 @@ export function ProgramKerjaTabs({ programs }: { programs: Program[] }) {
                 type="button"
                 onClick={() => handleTabChange(period.key)}
                 aria-pressed={isSelected}
-                className={`relative z-10 rounded-full px-6 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                className={`relative z-10 min-h-11 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:px-6 ${
                   isSelected
                     ? "text-zinc-950"
                     : "text-zinc-500 hover:text-zinc-900"
@@ -334,7 +334,7 @@ export function ProgramKerjaTabs({ programs }: { programs: Program[] }) {
       </div>
 
       {/* Pagination dots indicator */}
-      <div className="mt-4 flex items-center justify-center gap-2">
+      <div className="mt-1 flex flex-wrap items-center justify-center">
         {current.programs.map((program, idx) => {
           const isActive = idx === activeIndex;
           return (
@@ -343,12 +343,18 @@ export function ProgramKerjaTabs({ programs }: { programs: Program[] }) {
               type="button"
               onClick={() => scrollToIndex(idx)}
               aria-label={`Lihat program ${idx + 1}: ${program.title}`}
-              className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-                isActive
-                  ? "w-7 bg-amber-400 shadow-sm shadow-amber-400/40"
-                  : "w-2 bg-zinc-300 hover:bg-zinc-400"
-              }`}
-            />
+              aria-current={isActive ? "true" : undefined}
+              className="group flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-amber-700"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  isActive
+                    ? "w-7 bg-amber-400 shadow-sm shadow-amber-400/40"
+                    : "w-2 bg-zinc-300 group-hover:bg-zinc-400"
+                }`}
+              />
+            </button>
           );
         })}
       </div>

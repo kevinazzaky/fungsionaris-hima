@@ -78,6 +78,11 @@ export default async function ProgramRegistrationPage({
     registeredCount >= program.registrationMaxQuota;
   const isQuotaFull =
     isOverallQuotaFull || (hasCohortQuota && cohortSummary.allFull);
+  const canRegister =
+    configured &&
+    program.status === "open" &&
+    program.registrationMode === "internal" &&
+    !isQuotaFull;
 
   return (
     <>
@@ -87,8 +92,8 @@ export default async function ProgramRegistrationPage({
       />
 
       <section className="mx-auto w-full max-w-6xl px-4 pb-20 pt-8 sm:px-6 sm:pb-24 sm:pt-12 no-print">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
-          <aside className="min-w-0 space-y-5 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 sm:p-6">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-8">
+          <aside className="min-w-0 space-y-5 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span
                 className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-bold ${STATUS_BADGE_STYLES[program.status]}`}
@@ -100,16 +105,24 @@ export default async function ProgramRegistrationPage({
               </span>
             </div>
 
+            {canRegister && (
+              <a
+                href="#formulir-pendaftaran"
+                className="flex min-h-11 items-center justify-center rounded-xl bg-amber-400 px-4 py-2 text-center text-sm font-bold text-zinc-950 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 md:hidden"
+              >
+                Isi formulir pendaftaran
+              </a>
+            )}
+
             {program.imageUrl ? (
-              <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-zinc-200">
-                <Image
-                  src={program.imageUrl}
-                  alt={program.title}
-                  fill
-                  sizes="(min-width: 1024px) 320px, 100vw"
-                  className="object-cover"
-                />
-              </div>
+              <Image
+                src={program.imageUrl}
+                alt={`Poster ${program.title}`}
+                width={1200}
+                height={1600}
+                sizes="(min-width: 1024px) 312px, (min-width: 768px) 35vw, 90vw"
+                className="h-auto max-h-[min(55dvh,28rem)] w-full rounded-xl object-contain"
+              />
             ) : null}
 
             <div className="space-y-2">
@@ -117,7 +130,7 @@ export default async function ProgramRegistrationPage({
                 {program.title}
               </h2>
               <p className="whitespace-pre-line text-sm leading-relaxed text-zinc-700 break-words">
-                {program.fullDescription || program.body}
+                {program.body}
               </p>
             </div>
 
@@ -307,6 +320,17 @@ export default async function ProgramRegistrationPage({
               </div>
             ) : null}
 
+            {program.fullDescription && program.fullDescription !== program.body ? (
+              <details className="border-t border-zinc-200 pt-1">
+                <summary className="min-h-11 cursor-pointer rounded-md py-3 text-sm font-semibold text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
+                  Tentang Program Kerja
+                </summary>
+                <p className="whitespace-pre-line break-words pb-1 text-sm leading-relaxed text-zinc-700">
+                  {program.fullDescription}
+                </p>
+              </details>
+            ) : null}
+
             <div className="border-t border-zinc-200 pt-4">
               <Link
                 href="/program-kerja"
@@ -318,7 +342,11 @@ export default async function ProgramRegistrationPage({
             </div>
           </aside>
 
-          <div className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-8">
+          <div
+            id="formulir-pendaftaran"
+            tabIndex={-1}
+            className="min-w-0 scroll-mt-24 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-6 lg:p-8"
+          >
             <ProgramRegistrationForm
               program={program}
               registeredCount={registeredCount}
